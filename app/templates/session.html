@@ -27,14 +27,23 @@
 
 <h2>Puzzle #{{ puzzle_number }}</h2>
 
-<textarea id="moveInput" rows="20" cols="60" ></textarea>
+
+<div id="movesDisplay" class="moves-display">
+</div>
+
+
 
 <!--<div class = "side-selector">
     <button id = "whiteToMove" on click="setSideToMove('white')">White to move</button>
     <button id = "blackToMove" on click="setSideToMove('black')">Black to move</button>
 </div>
 -->
-<div id="movesDisplay" class="moves-display">
+<div class="navigation">
+    <div class="navigation-row">
+        <button onclick="navigateBack()">Back</button>
+        <button onclick="navigateForward()">Forward</button>
+    </div>
+
 </div>
 
 <div class="keyboard">
@@ -134,23 +143,30 @@
         let moveIndex = 0;
 
         //loop through nodes displaying moves
-
+        html += '<table>' 
         while (moveIndex < nodes.length) {
-            html += '<div style="display: flex; margin-bottom: 5px;">'
-            // first move
-            if (moveIndex === 0) {
-                //if (nodes[moveIndex].color === 0) {
-                html += '<div style="width: 200px; padding: 5px">' + nodes[moveIndex].move + '</div>';
+            if (moveIndex+1 < nodes.length){
+                let whiteCell = (nodes[moveIndex]===activeNode)
+                    ?'<td style="background-color:lightblue; font-weight: bold";>' + nodes[moveIndex].move + '</td>'
+                    : '<td>' + nodes[moveIndex].move + '</td>'
+                let blackCell = (nodes[moveIndex+1]===activeNode)
+                    ?'<td style="background-color:lightblue; font-weight: bold";>' + nodes[moveIndex+1].move + '</td>'
+                    : '<td>' + nodes[moveIndex+1].move + '</td>'
 
-                }
+                html += '<tr>' + whiteCell + blackCell + '</tr>'
+            } else {
+                html += '<tr><td>'+ nodes[moveIndex].move+ '</td><td></td></tr>';
+            }
+                //}
            // } else {
               //  html += '<div style="width: 200px; padding: 5px"></div>';
               //  html += '<div style="width: 200px; padding: 5px">' + nodes[moveIndex].move + '</div>';
 
            // }
-             html +='</div>';
-             moveIndex++;
+             //html +='</div>';
+             moveIndex+=2;
         }
+        html += '</table>'
        
        
         document.getElementById('movesDisplay').innerHTML = html;
@@ -200,6 +216,19 @@
             children: []
         }
         return node;
+    }
+
+    function navigateBack() {
+        if (activeNode != virtualRoot){
+            activeNode = activeNode.parent
+        }
+        updateDisplay();
+    }
+    function navigateForward() {
+        if (activeNode.children.length >= 1){
+            activeNode = activeNode.children[0]
+        }
+        updateDisplay();
     }
 
 </script>

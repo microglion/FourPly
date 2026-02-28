@@ -1,3 +1,3 @@
-FLASK_APP=chessapp.py
+FLASK_APP=fourply.py
 FLASK_DEBUG=1
 FLASK_RUN_PORT=5001
