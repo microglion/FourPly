@@ -125,6 +125,19 @@
         updateDisplay();
     }
 
+    function walkTree(node){
+        let tree = [];
+        if (node!=virtualRoot) {
+             for (let i=0; i<node.children.length; i++) {
+                tree.push(node)                
+            }
+
+
+        }
+           
+
+    }
+
     function updateDisplay() {
         let html = '<div style="font-size: 20px;">';
         let nodes = [];
@@ -140,22 +153,30 @@
             }
            
 
-        let moveIndex = 0;
+        //let moveIndex = 0;
 
         //loop through nodes displaying moves
         html += '<table>' 
-        while (moveIndex < nodes.length) {
-            if (moveIndex+1 < nodes.length){
-                let whiteCell = (nodes[moveIndex]===activeNode)
-                    ?'<td style="background-color:lightblue; font-weight: bold";>' + nodes[moveIndex].move + '</td>'
-                    : '<td>' + nodes[moveIndex].move + '</td>'
-                let blackCell = (nodes[moveIndex+1]===activeNode)
-                    ?'<td style="background-color:lightblue; font-weight: bold";>' + nodes[moveIndex+1].move + '</td>'
-                    : '<td>' + nodes[moveIndex+1].move + '</td>'
+        for ( let i=0; i<nodes.length; i++) {
+                let Cell = (nodes[i]===activeNode)
+                    ?'<td style="background-color:lightblue; font-weight: bold";>' + nodes[i].move + '</td>'
+                    : '<td>' + nodes[i].move + '</td>'
+               // let blackCell = (nodes[moveIndex+1]===activeNode)
+                 //   ?'<td style="background-color:lightblue; font-weight: bold";>' + nodes[moveIndex+1].move + '</td>'
+                 //   : '<td>' + nodes[moveIndex+1].move + '</td>'
+                html += '<tr>' + Cell + '</tr>'
+                for (j=1; j<nodes[i].children.length; i++){
+                    html += '<tr><td style="font-size: 16px;">' + node.children[j].move + '</td></tr>'
+                }
 
-                html += '<tr>' + whiteCell + blackCell + '</tr>'
-            } else {
-                html += '<tr><td>'+ nodes[moveIndex].move+ '</td><td></td></tr>';
+            } 
+        html += '</table>'
+        document.getElementById('movesDisplay').innerHTML = html;
+    
+       
+            
+            //else {
+                //html += '<tr><td>'+ nodes[moveIndex].move+ '</td><td></td></tr>';
             }
                 //}
            // } else {
@@ -164,13 +185,10 @@
 
            // }
              //html +='</div>';
-             moveIndex+=2;
-        }
-        html += '</table>'
+            // moveIndex+=2;
        
        
-        document.getElementById('movesDisplay').innerHTML = html;
-    }
+        
 
 
     //moveIndex 1 onwards should always be the same. if black move put in black side 
