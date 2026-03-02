@@ -91,6 +91,7 @@
 <script>
     // track moves
     let virtualRoot = {
+        color: 1,
         move:null,
         parent:null, 
         children:[]
@@ -125,18 +126,15 @@
         updateDisplay();
     }
 
-    function walkTree(node){
-        let tree = [];
-        if (node!=virtualRoot) {
-             for (let i=0; i<node.children.length; i++) {
-                tree.push(node)                
-            }
+    function walkSideline(sideNode) {
+        const moves = [sideNode.move];
+        while (sideNode.children.length >=1) {
+            moves.push(sideNode.children[0].move)
+            sideNode = sideNode.children[0]    
+    } 
+    return moves.join(" ")
+}
 
-
-        }
-           
-
-    }
 
     function updateDisplay() {
         let html = '<div style="font-size: 20px;">';
@@ -150,34 +148,78 @@
         while (walkNode && walkNode.move ) {
             nodes.push(walkNode);
             walkNode = walkNode.children[0];
-            }
+           }
            
 
-        //let moveIndex = 0;
+        let moveIndex = 0;
 
         //loop through nodes displaying moves
         html += '<table>' 
-        for ( let i=0; i<nodes.length; i++) {
-                let Cell = (nodes[i]===activeNode)
-                    ?'<td style="background-color:lightblue; font-weight: bold";>' + nodes[i].move + '</td>'
-                    : '<td>' + nodes[i].move + '</td>'
+        while (moveIndex < nodes.length) {
+            if (nodes[moveIndex].parent.children.length>1) {
+                let whiteCell = (nodes[moveIndex]===activeNode)
+                    ?'<td style="background-color:lightblue; font-weight: bold";>' + nodes[moveIndex].move + '</td>'
+                    : '<td>' + nodes[moveIndex].move + '</td>'
+                let blackCell = '<td>' + '...' + '</td>'
+                html += '<tr>' + whiteCell + blackCell + '</tr>'
+                //sideline row/s
+                for (let i=1; i < nodes[moveIndex].parent.children.length; i++){
+                    let sideline = walkSideline(nodes[moveIndex].parent.children[i]);
+                    html += '<tr><td colspan="2">' + sideline + '</td></tr>'
+                }
+                if (nodes[moveIndex].children.length >=1) {
+                    let whiteCell2 = '<td>' + '...' + '</td>'
+                let blackCell2 = (nodes[moveIndex+1]===activeNode)
+                    ?'<td style="background-color:lightblue; font-weight: bold";>' + nodes[moveIndex+1].move + '</td>'
+                    : '<td>' + nodes[moveIndex+1].move + '</td>'
+                html += '<tr>' + whiteCell2 + blackCell2 + '</tr>'
+                moveIndex+=2;
+                } else 
+                {
+                moveIndex++;
+                }
+                
+            } else {
+                if (nodes[moveIndex].children.length >=1){
+                    let whiteCell = (nodes[moveIndex]===activeNode)
+                    ?'<td style="background-color:lightblue; font-weight: bold";>' + nodes[moveIndex].move + '</td>'
+                    : '<td>' + nodes[moveIndex].move + '</td>'
+                    let blackCell = (nodes[moveIndex+1]===activeNode)
+                    ?'<td style="background-color:lightblue; font-weight: bold";>' + nodes[moveIndex+1].move + '</td>'
+                    : '<td>' + nodes[moveIndex+1].move + '</td>'
+                    html += '<tr>' + whiteCell + blackCell + '</tr>'
+                    moveIndex += 2;
+                } else {
+                        let whiteCell = (nodes[moveIndex]===activeNode)
+                    ?'<td style="background-color:lightblue; font-weight: bold";>' + nodes[moveIndex].move + '</td>'
+                    : '<td>' + nodes[moveIndex].move + '</td>'
+                    html += '<tr>' + whiteCell + '</tr>'
+                    moveIndex++
+                    }
+
+                }
+                
+                
+               
+        }
+    
+                
                // let blackCell = (nodes[moveIndex+1]===activeNode)
                  //   ?'<td style="background-color:lightblue; font-weight: bold";>' + nodes[moveIndex+1].move + '</td>'
                  //   : '<td>' + nodes[moveIndex+1].move + '</td>'
-                html += '<tr>' + Cell + '</tr>'
-                for (j=1; j<nodes[i].children.length; i++){
-                    html += '<tr><td style="font-size: 16px;">' + node.children[j].move + '</td></tr>'
-                }
+                //html += '<tr>' + Cell + '</tr>'
+                //for (j=1; j<nodes[i].children.length; i++){
+                  //  html += '<tr><td style="font-size: 16px;">' + node.children[j].move + '</td></tr>'
+                
 
-            } 
         html += '</table>'
         document.getElementById('movesDisplay').innerHTML = html;
-    
+          }
        
             
             //else {
                 //html += '<tr><td>'+ nodes[moveIndex].move+ '</td><td></td></tr>';
-            }
+            
                 //}
            // } else {
               //  html += '<div style="width: 200px; padding: 5px"></div>';
@@ -229,6 +271,7 @@
     
     function createNode( move, parent = null) {
         let node = { 
+            color: parent.color===0 ? 1 : 0,
             move: move,
             parent: parent, 
             children: []
